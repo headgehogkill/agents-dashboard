@@ -123,9 +123,21 @@ class TodoistActivitiesOut(BaseModel):
     error: str | None = None
 
 
+class JiraSummaryOut(BaseModel):
+    status: Literal["ok", "error", "not_configured"]
+    project_name: str = ""
+    project_key: str = ""
+    total: int = 0
+    done: int = 0
+    open: int = 0
+    url: str = ""
+    error: str | None = None
+
+
 class ActivitiesOut(BaseModel):
     date: str
     timezone: str
     generated_at: str
     calendar: CalendarActivitiesOut
     todoist: TodoistActivitiesOut
+    jira: JiraSummaryOut

@@ -132,4 +132,16 @@ export interface ActivitiesData {
   generated_at: string;
   calendar: CalendarActivities;
   todoist: TodoistActivities;
+  jira: JiraSummary;
+}
+
+export interface JiraSummary {
+  status: "ok" | "error" | "not_configured";
+  project_name: string;
+  project_key: string;
+  total: number;
+  done: number;
+  open: number;
+  url: string;
+  error: string | null;
 }

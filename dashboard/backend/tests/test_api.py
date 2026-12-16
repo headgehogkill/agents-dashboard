@@ -78,6 +78,16 @@ class FakeActivities:
                 ],
                 "error": None,
             },
+            "jira": {
+                "status": "ok",
+                "project_name": "Разработка",
+                "project_key": "TSA",
+                "total": 13,
+                "done": 7,
+                "open": 6,
+                "url": "https://example.atlassian.net/browse/TSA",
+                "error": None,
+            },
         }
 
 
@@ -117,6 +127,12 @@ def test_activities_returns_calendar_and_todoist(client: TestClient) -> None:
     assert payload["date"] == "2026-12-16"
     assert payload["calendar"]["events"][0]["summary"] == "Lesson"
     assert payload["todoist"]["tasks"][0]["content"] == "Task"
+    assert payload["jira"]["project_name"] == "Разработка"
+    assert (payload["jira"]["total"], payload["jira"]["done"], payload["jira"]["open"]) == (
+        13,
+        7,
+        6,
+    )
     assert "token" not in response.text.lower()
     assert "password" not in response.text.lower()
 

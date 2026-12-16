@@ -227,6 +227,23 @@ footer { color: #8a938e; font-size: 10px; text-align: center; padding: 24px 0 0;
 .activity-empty { margin: 15px 0 8px; padding: 32px 18px; border: 1px dashed var(--line); border-radius: 10px; text-align: center; color: var(--muted); }
 .activity-empty strong { color: #56635b; font-size: 12px; }
 .activity-empty p { margin: 7px 0 0; font-size: 11px; line-height: 1.6; }
+.jira-panel { margin-top: 20px; }
+.jira-link { color: var(--green); font-size: 11px; text-decoration: none; white-space: nowrap; }
+.jira-link:hover { text-decoration: underline; }
+.jira-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 22px; padding: 20px 22px 22px; align-items: center; }
+.jira-project { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.jira-project strong { color: #26352d; font-size: 17px; line-height: 1.35; letter-spacing: -.2px; overflow-wrap: anywhere; }
+.jira-project small { color: #8a938e; font-size: 10px; letter-spacing: .5px; }
+.jira-numbers { display: flex; gap: 26px; }
+.jira-numbers > div { display: flex; flex-direction: column; gap: 3px; min-width: 64px; }
+.jira-numbers strong { color: #26352d; font-size: 26px; line-height: 1; letter-spacing: -.6px; font-variant-numeric: tabular-nums; }
+.jira-numbers span { color: #7b867f; font-size: 10px; }
+.jira-done strong { color: var(--green); }
+.jira-open strong { color: #a8621d; }
+.jira-progress { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
+.jira-progress-track { flex: 1; height: 6px; border-radius: 999px; background: #edf1ee; overflow: hidden; }
+.jira-progress-value { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2f7f5b, #4aa87b); }
+.jira-progress span { flex: 0 0 auto; color: #7b867f; font-size: 10px; font-variant-numeric: tabular-nums; }
 
 @media (max-width: 1050px) {
   .activities-grid { grid-template-columns: 1fr; }
@@ -244,6 +261,9 @@ footer { color: #8a938e; font-size: 10px; text-align: center; padding: 24px 0 0;
   .event-card { gap: 10px; }
   .event-time { flex-basis: 76px; font-size: 10px; }
   .task-footer { align-items: flex-start; flex-direction: column; }
+  .jira-body { grid-template-columns: 1fr; gap: 18px; padding: 18px 16px; }
+  .jira-numbers { gap: 18px; }
+  .jira-numbers strong { font-size: 23px; }
 }
 
 @media (max-width: 1000px) {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import { formatDate } from "../format";
-import type { ActivitiesData, CalendarEvent, TodoTask } from "../types";
+import type { ActivitiesData, CalendarEvent, JiraSummary, TodoTask } from "../types";
 
 function longDate(value: string): string {
   const formatted = new Intl.DateTimeFormat("ru-RU", {
@@ -53,6 +53,63 @@ function TaskCard({ task }: { task: TodoTask }) {
   );
 }
 
+function JiraPanel({ jira }: { jira: JiraSummary }) {
+  const share = jira.total > 0 ? Math.round((jira.done / jira.total) * 100) : 0;
+  return (
+    <section className="activity-panel jira-panel" aria-label="Jira">
+      <div className="activity-panel-heading">
+        <div>
+          <div className="eyebrow">Трекер</div>
+          <h2>Jira</h2>
+        </div>
+        {jira.status === "ok" && jira.url && (
+          <a className="jira-link" href={jira.url} target="_blank" rel="noreferrer">
+            Открыть проект ↗
+          </a>
+        )}
+      </div>
+
+      {jira.status === "error" && <div className="inline-error">{jira.error}</div>}
+      {jira.status === "not_configured" && (
+        <div className="activity-empty">
+          <strong>Jira не настроена</strong>
+          <p>Добавьте `JIRA_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` и `JIRA_PROJECT_KEY` в `conf.env`.</p>
+        </div>
+      )}
+
+      {jira.status === "ok" && (
+        <div className="jira-body">
+          <div className="jira-project">
+            <span className="stat-label">Проект</span>
+            <strong>{jira.project_name}</strong>
+            <small>{jira.project_key}</small>
+          </div>
+          <div className="jira-numbers">
+            <div>
+              <strong>{jira.total}</strong>
+              <span>всего задач</span>
+            </div>
+            <div className="jira-done">
+              <strong>{jira.done}</strong>
+              <span>выполнено</span>
+            </div>
+            <div className="jira-open">
+              <strong>{jira.open}</strong>
+              <span>не закрыто</span>
+            </div>
+          </div>
+          <div className="jira-progress" aria-label={`Выполнено ${share}% задач проекта`}>
+            <div className="jira-progress-track">
+              <div className="jira-progress-value" style={{ width: `${share}%` }} />
+            </div>
+            <span>{share}% готово</span>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function ActivitiesPage() {
   const [data, setData] = useState<ActivitiesData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -76,7 +133,8 @@ export default function ActivitiesPage() {
 
   const sourceErrors = data
     ? data.calendar.calendars.filter((source) => source.status === "error").length +
-      (data.todoist.status === "error" ? 1 : 0)
+      (data.todoist.status === "error" ? 1 : 0) +
+      (data.jira.status === "error" ? 1 : 0)
     : 0;
 
   return (
@@ -160,6 +218,8 @@ export default function ActivitiesPage() {
               </div>
             </section>
           </div>
+
+          <JiraPanel jira={data.jira} />
         </section>
       )}
     </main>
