@@ -72,3 +72,60 @@ class HealthOut(BaseModel):
     status: str
     version: str
     agent_script_available: bool
+
+
+class CalendarEventOut(BaseModel):
+    uid: str
+    calendar: str
+    summary: str
+    date: str
+    start: str | None
+    end: str | None
+    end_date: str
+    all_day: bool
+    location: str
+    description: str
+    repeated: bool
+    attendees_count: int
+
+
+class CalendarSourceOut(BaseModel):
+    calendar: int
+    name: str
+    type: str
+    status: Literal["ok", "error"]
+    events_count: int
+    error: str | None = None
+
+
+class CalendarActivitiesOut(BaseModel):
+    status: Literal["ok", "partial", "error", "not_configured"]
+    calendars: list[CalendarSourceOut]
+    events: list[CalendarEventOut]
+
+
+class TodoTaskOut(BaseModel):
+    id: str
+    content: str
+    description: str
+    project: str
+    priority: str
+    labels: list[str]
+    due: str
+    due_time: str | None
+    url: str
+
+
+class TodoistActivitiesOut(BaseModel):
+    status: Literal["ok", "error", "not_configured"]
+    tasks_count: int
+    tasks: list[TodoTaskOut]
+    error: str | None = None
+
+
+class ActivitiesOut(BaseModel):
+    date: str
+    timezone: str
+    generated_at: str
+    calendar: CalendarActivitiesOut
+    todoist: TodoistActivitiesOut

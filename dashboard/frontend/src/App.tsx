@@ -1,14 +1,23 @@
 import { useEffect, useMemo, useState } from "react";
+import type { MouseEvent } from "react";
 import { api } from "./api";
 import { formatDate, statusLabels } from "./format";
 import RunDetail from "./components/RunDetail";
+import ActivitiesPage from "./pages/ActivitiesPage";
 import type { Agent, DigestKind, Run } from "./types";
 
 function shortId(id: string) {
   return id.slice(0, 8);
 }
 
+type Page = "dashboard" | "activities";
+
+function pageFromLocation(): Page {
+  return window.location.pathname.startsWith("/activities") ? "activities" : "dashboard";
+}
+
 export default function App() {
+  const [page, setPage] = useState<Page>(pageFromLocation);
   const [agents, setAgents] = useState<Agent[]>([]);
   const [runs, setRuns] = useState<Run[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -19,10 +28,17 @@ export default function App() {
   const [connected, setConnected] = useState(true);
 
   useEffect(() => {
+    const handlePopState = () => setPage(pageFromLocation());
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  useEffect(() => {
     api.agents().then(setAgents).catch(() => setConnected(false));
   }, []);
 
   useEffect(() => {
+    if (page !== "dashboard") return;
     let stopped = false;
     let timer: number | undefined;
 
@@ -50,7 +66,7 @@ export default function App() {
       stopped = true;
       if (timer !== undefined) window.clearTimeout(timer);
     };
-  }, [selectedId]);
+  }, [selectedId, page]);
 
   const agent = agents[0];
   const stats = useMemo(() => ({
@@ -80,18 +96,34 @@ export default function App() {
     setSelectedId(id);
   }
 
+  function navigate(event: MouseEvent<HTMLAnchorElement>, path: string) {
+    event.preventDefault();
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, "", path);
+    }
+    setPage(pageFromLocation());
+    window.scrollTo(0, 0);
+  }
+
   return (
     <>
       <header className="topbar">
-        <a className="brand" href="/" aria-label="Пульт агентов — главная">
-          <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
-          <span>Пульт агентов</span>
-        </a>
+        <div className="topbar-left">
+          <a className="brand" href="/" aria-label="Пульт агентов — главная" onClick={(event) => navigate(event, "/")}>
+            <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
+            <span>Пульт агентов</span>
+          </a>
+          <nav className="topbar-nav" aria-label="Основная навигация">
+            <a href="/" className={page === "dashboard" ? "active" : ""} onClick={(event) => navigate(event, "/")}>Пульт агентов</a>
+            <a href="/activities" className={page === "activities" ? "active" : ""} onClick={(event) => navigate(event, "/activities")}>Активности</a>
+          </nav>
+        </div>
         <div className={`connection ${connected ? "online" : "offline"}`}>
           <span />{connected ? "Локальный сервер" : "Нет связи с сервером"}
         </div>
       </header>
 
+      {page === "activities" ? <ActivitiesPage /> : (
       <main className="page-shell">
         <section className="intro">
           <div>
@@ -163,6 +195,7 @@ export default function App() {
 
         <footer>Данные хранятся в dashboard/data · Изменения Todoist и календарей этим сценарием не выполняются</footer>
       </main>
+      )}
     </>
   );
 }

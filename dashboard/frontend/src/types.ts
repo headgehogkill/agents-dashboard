@@ -76,3 +76,60 @@ export interface Run {
   finished_at: string | null;
   artifacts: Artifact[];
 }
+
+export interface CalendarEvent {
+  uid: string;
+  calendar: string;
+  summary: string;
+  date: string;
+  start: string | null;
+  end: string | null;
+  end_date: string;
+  all_day: boolean;
+  location: string;
+  description: string;
+  repeated: boolean;
+  attendees_count: number;
+}
+
+export interface CalendarSource {
+  calendar: number;
+  name: string;
+  type: string;
+  status: "ok" | "error";
+  events_count: number;
+  error: string | null;
+}
+
+export interface CalendarActivities {
+  status: "ok" | "partial" | "error" | "not_configured";
+  calendars: CalendarSource[];
+  events: CalendarEvent[];
+}
+
+export interface TodoTask {
+  id: string;
+  content: string;
+  description: string;
+  project: string;
+  priority: "p1" | "p2" | "p3" | "p4" | string;
+  labels: string[];
+  due: string;
+  due_time: string | null;
+  url: string;
+}
+
+export interface TodoistActivities {
+  status: "ok" | "error" | "not_configured";
+  tasks_count: number;
+  tasks: TodoTask[];
+  error: string | null;
+}
+
+export interface ActivitiesData {
+  date: string;
+  timezone: string;
+  generated_at: string;
+  calendar: CalendarActivities;
+  todoist: TodoistActivities;
+}

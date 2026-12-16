@@ -25,6 +25,62 @@ class FakeRunner:
         self.enqueued.append(run_id)
 
 
+class FakeActivities:
+    def get_today(self) -> dict:
+        return {
+            "date": "2026-12-16",
+            "timezone": "Europe/Moscow",
+            "generated_at": "2026-12-16T08:00:00+00:00",
+            "calendar": {
+                "status": "ok",
+                "calendars": [
+                    {
+                        "calendar": 1,
+                        "name": "Test calendar",
+                        "type": "caldav",
+                        "status": "ok",
+                        "events_count": 1,
+                        "error": None,
+                    }
+                ],
+                "events": [
+                    {
+                        "uid": "event-1",
+                        "calendar": "Test calendar",
+                        "summary": "Lesson",
+                        "date": "2026-12-16",
+                        "start": "17:00",
+                        "end": "17:50",
+                        "end_date": "2026-12-16",
+                        "all_day": False,
+                        "location": "Online",
+                        "description": "Description",
+                        "repeated": True,
+                        "attendees_count": 0,
+                    }
+                ],
+            },
+            "todoist": {
+                "status": "ok",
+                "tasks_count": 1,
+                "tasks": [
+                    {
+                        "id": "task-1",
+                        "content": "Task",
+                        "description": "",
+                        "project": "Family",
+                        "priority": "p2",
+                        "labels": ["family"],
+                        "due": "2026-12-16",
+                        "due_time": None,
+                        "url": "https://app.todoist.com/app/task/task-1",
+                    }
+                ],
+                "error": None,
+            },
+        }
+
+
 @pytest.fixture()
 def client(tmp_path: Path):
     script = tmp_path / "scripts" / "digest.ps1"
@@ -38,7 +94,7 @@ def client(tmp_path: Path):
         max_queued_runs=1,
     )
     runner = FakeRunner()
-    app = create_app(settings, runner=runner)
+    app = create_app(settings, runner=runner, activities_service=FakeActivities())
     with TestClient(app, base_url="http://127.0.0.1") as test_client:
         test_client.app.state.fake_runner = runner
         yield test_client
@@ -52,6 +108,17 @@ def test_health_and_agents(client: TestClient) -> None:
     agents = client.get("/api/agents").json()
     assert agents[0]["id"] == "personal-assistant"
     assert agents[0]["actions"][0]["id"] == "digest"
+
+
+def test_activities_returns_calendar_and_todoist(client: TestClient) -> None:
+    response = client.get("/api/activities/today")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["date"] == "2026-12-16"
+    assert payload["calendar"]["events"][0]["summary"] == "Lesson"
+    assert payload["todoist"]["tasks"][0]["content"] == "Task"
+    assert "token" not in response.text.lower()
+    assert "password" not in response.text.lower()
 
 
 def test_create_and_read_run(client: TestClient) -> None:

@@ -1,4 +1,4 @@
-import type { Agent, DigestKind, Run } from "./types";
+import type { ActivitiesData, Agent, DigestKind, Run } from "./types";
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
@@ -21,6 +21,7 @@ export const api = {
   agents: () => request<Agent[]>("/api/agents"),
   runs: () => request<Run[]>("/api/runs?limit=50"),
   run: (id: string) => request<Run>(`/api/runs/${id}`),
+  activities: () => request<ActivitiesData>("/api/activities/today"),
   artifactText: async (url: string) => {
     const response = await fetch(url);
     if (!response.ok) throw new Error("Не удалось загрузить содержимое отчёта");

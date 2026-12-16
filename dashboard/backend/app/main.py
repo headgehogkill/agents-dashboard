@@ -11,13 +11,14 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
+from .activities import ActivitiesService
 from .config import Settings
 from .database import Database, RunCapacityExceeded
-from .models import AgentOut, HealthOut, RunCreate, RunOut
+from .models import ActivitiesOut, AgentOut, HealthOut, RunCreate, RunOut
 from .runner import AgentRunner
 
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
@@ -69,11 +70,14 @@ def _run_out(
 
 
 def create_app(
-    settings: Settings | None = None, runner: Any | None = None
+    settings: Settings | None = None,
+    runner: Any | None = None,
+    activities_service: Any | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
     database = Database(settings.data_dir / "dashboard.sqlite3")
     agent_runner = runner or AgentRunner(database, settings)
+    activities = activities_service or ActivitiesService(settings)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -94,6 +98,7 @@ def create_app(
     app.state.settings = settings
     app.state.database = database
     app.state.runner = agent_runner
+    app.state.activities = activities
 
     @app.middleware("http")
     async def protect_local_writes(request: Request, call_next: Any) -> Any:
@@ -121,6 +126,16 @@ def create_app(
             "version": VERSION,
             "agent_script_available": settings.digest_script.is_file(),
         }
+
+    @app.get("/api/activities/today", response_model=ActivitiesOut, tags=["activities"])
+    def activities_today() -> dict[str, Any]:
+        try:
+            return activities.get_today()
+        except Exception as error:
+            raise HTTPException(
+                status_code=503,
+                detail=f"Сервис активностей временно недоступен: {type(error).__name__}",
+            ) from None
 
     @app.get("/api/agents", response_model=list[AgentOut], tags=["agents"])
     def list_agents() -> list[dict[str, Any]]:
