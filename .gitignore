@@ -1,0 +1,33 @@
+# Секреты и локальная конфигурация
+conf.env
+*.env
+!.env.example
+
+# Логи и временные файлы
+logs/*
+!logs/.gitkeep
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Кеши интеграций
+.cache/
+.venv/
+node_modules/
+
+# Личные данные и результаты работы (в Git храним только структуру каталогов)
+inbox/*
+!inbox/.gitkeep
+calendar/*
+!calendar/.gitkeep
+reports/*
+!reports/.gitkeep
+tasks/journal.md
+
+# Локальные данные и сборки панели агентов
+dashboard/data/
+dashboard/frontend/dist/
+__pycache__/
+*.py[cod]
+.pytest_cache/

@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.agents/schemas/result-1.0.json",
+  "title": "Agent run result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "blocks", "metrics"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "blocks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/block" }
+    },
+    "metrics": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/metric" }
+    }
+  },
+  "$defs": {
+    "titled": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1 }
+      }
+    },
+    "block": {
+      "oneOf": [
+        { "$ref": "#/$defs/markdownBlock" },
+        { "$ref": "#/$defs/tableBlock" },
+        { "$ref": "#/$defs/imageBlock" },
+        { "$ref": "#/$defs/fileBlock" },
+        { "$ref": "#/$defs/customBlock" }
+      ]
+    },
+    "markdownBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "markdown" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "artifact_id": { "type": "string", "format": "uuid" }
+      },
+      "oneOf": [
+        { "required": ["content"], "not": { "required": ["artifact_id"] } },
+        { "required": ["artifact_id"], "not": { "required": ["content"] } }
+      ]
+    },
+    "tableBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "columns", "rows"],
+      "properties": {
+        "type": { "const": "table" },
+        "title": { "type": "string" },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "title"],
+            "properties": {
+              "key": { "type": "string", "minLength": 1 },
+              "title": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": { "type": "object" }
+        }
+      }
+    },
+    "imageBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "artifact_id"],
+      "properties": {
+        "type": { "const": "image" },
+        "title": { "type": "string" },
+        "artifact_id": { "type": "string", "format": "uuid" },
+        "alt": { "type": "string" }
+      }
+    },
+    "fileBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "artifact_id"],
+      "properties": {
+        "type": { "const": "file" },
+        "title": { "type": "string" },
+        "artifact_id": { "type": "string", "format": "uuid" }
+      }
+    },
+    "customBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "component", "data"],
+      "properties": {
+        "type": { "const": "custom" },
+        "title": { "type": "string" },
+        "component": { "type": "string", "pattern": "^[a-z0-9-]+/[a-z0-9-]+$" },
+        "data": true
+      }
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "label": { "type": "string" },
+        "value": { "type": "number" },
+        "unit": { "type": "string" },
+        "dimensions": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    }
+  }
+}
