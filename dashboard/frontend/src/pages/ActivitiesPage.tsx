@@ -1,7 +1,27 @@
 import { useCallback, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { api } from "../api";
 import { formatDate } from "../format";
 import type { ActivitiesData, CalendarEvent, JiraSummary, TodoTask } from "../types";
+
+type PanelId = "calendar" | "todoist" | "jira";
+const PANELS_STORAGE_KEY = "activities.panels.v1";
+
+function readPanels(): Record<PanelId, boolean> {
+  const fallback: Record<PanelId, boolean> = { calendar: true, todoist: true, jira: true };
+  try {
+    const raw = localStorage.getItem(PANELS_STORAGE_KEY);
+    if (!raw) return fallback;
+    const saved = JSON.parse(raw) as Partial<Record<PanelId, boolean>>;
+    return {
+      calendar: saved.calendar !== false,
+      todoist: saved.todoist !== false,
+      jira: saved.jira !== false,
+    };
+  } catch {
+    return fallback;
+  }
+}
 
 function longDate(value: string): string {
   const formatted = new Intl.DateTimeFormat("ru-RU", {
@@ -11,6 +31,67 @@ function longDate(value: string): string {
     year: "numeric",
   }).format(new Date(`${value}T12:00:00`));
   return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+}
+
+interface CollapsiblePanelProps {
+  id: string;
+  eyebrow: string;
+  title: string;
+  count?: number;
+  extra?: ReactNode;
+  open: boolean;
+  onToggle: () => void;
+  className?: string;
+  children: ReactNode;
+}
+
+function CollapsiblePanel({
+  id,
+  eyebrow,
+  title,
+  count,
+  extra,
+  open,
+  onToggle,
+  className,
+  children,
+}: CollapsiblePanelProps) {
+  const bodyId = `${id}-body`;
+  return (
+    <section
+      className={`activity-panel${open ? "" : " collapsed"}${className ? ` ${className}` : ""}`}
+      aria-labelledby={`${id}-title`}
+    >
+      <div className="activity-panel-heading" onClick={onToggle}>
+        <div>
+          <div className="eyebrow">{eyebrow}</div>
+          <h2 id={`${id}-title`}>{title}</h2>
+        </div>
+        <div className="panel-heading-actions">
+          {extra}
+          {count !== undefined && <span className="panel-count">{count}</span>}
+          <button
+            type="button"
+            className="panel-toggle"
+            aria-expanded={open}
+            aria-controls={bodyId}
+            onClick={(event) => {
+              event.stopPropagation();
+              onToggle();
+            }}
+          >
+            <span className="chevron" aria-hidden="true" />
+            <span className="sr-only">
+              {open ? "Свернуть" : "Развернуть"} «{title}»
+            </span>
+          </button>
+        </div>
+      </div>
+      <div id={bodyId} hidden={!open}>
+        {children}
+      </div>
+    </section>
+  );
 }
 
 function EventCard({ event }: { event: CalendarEvent }) {
@@ -53,22 +134,10 @@ function TaskCard({ task }: { task: TodoTask }) {
   );
 }
 
-function JiraPanel({ jira }: { jira: JiraSummary }) {
+function JiraContent({ jira }: { jira: JiraSummary }) {
   const share = jira.total > 0 ? Math.round((jira.done / jira.total) * 100) : 0;
   return (
-    <section className="activity-panel jira-panel" aria-label="Jira">
-      <div className="activity-panel-heading">
-        <div>
-          <div className="eyebrow">Трекер</div>
-          <h2>Jira</h2>
-        </div>
-        {jira.status === "ok" && jira.url && (
-          <a className="jira-link" href={jira.url} target="_blank" rel="noreferrer">
-            Открыть проект ↗
-          </a>
-        )}
-      </div>
-
+    <>
       {jira.status === "error" && <div className="inline-error">{jira.error}</div>}
       {jira.status === "not_configured" && (
         <div className="activity-empty">
@@ -76,7 +145,6 @@ function JiraPanel({ jira }: { jira: JiraSummary }) {
           <p>Добавьте `JIRA_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` и `JIRA_PROJECT_KEY` в `conf.env`.</p>
         </div>
       )}
-
       {jira.status === "ok" && (
         <div className="jira-body">
           <div className="jira-project">
@@ -106,7 +174,7 @@ function JiraPanel({ jira }: { jira: JiraSummary }) {
           </div>
         </div>
       )}
-    </section>
+    </>
   );
 }
 
@@ -114,6 +182,19 @@ export default function ActivitiesPage() {
   const [data, setData] = useState<ActivitiesData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [panels, setPanels] = useState<Record<PanelId, boolean>>(readPanels);
+
+  const togglePanel = (id: PanelId) => {
+    setPanels((previous) => {
+      const next = { ...previous, [id]: !previous[id] };
+      try {
+        localStorage.setItem(PANELS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // приватный режим или переполненное хранилище — состояние остаётся в памяти
+      }
+      return next;
+    });
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -169,12 +250,14 @@ export default function ActivitiesPage() {
           </div>
 
           <div className="activities-grid">
-            <section className="activity-panel">
-              <div className="activity-panel-heading">
-                <div><div className="eyebrow">Расписание</div><h2>Яндекс.Календарь</h2></div>
-                <span>{data.calendar.events.length}</span>
-              </div>
-
+            <CollapsiblePanel
+              id="calendar"
+              eyebrow="Расписание"
+              title="Яндекс.Календарь"
+              count={data.calendar.events.length}
+              open={panels.calendar}
+              onToggle={() => togglePanel("calendar")}
+            >
               {data.calendar.calendars.length > 0 && (
                 <div className="source-list">
                   {data.calendar.calendars.map((source) => (
@@ -198,14 +281,16 @@ export default function ActivitiesPage() {
                   </div>
                 )}
               </div>
-            </section>
+            </CollapsiblePanel>
 
-            <section className="activity-panel">
-              <div className="activity-panel-heading">
-                <div><div className="eyebrow">План на день</div><h2>Задачи Todoist</h2></div>
-                <span>{data.todoist.tasks_count}</span>
-              </div>
-
+            <CollapsiblePanel
+              id="todoist"
+              eyebrow="План на день"
+              title="Задачи Todoist"
+              count={data.todoist.tasks_count}
+              open={panels.todoist}
+              onToggle={() => togglePanel("todoist")}
+            >
               {data.todoist.status === "error" && <div className="inline-error">{data.todoist.error}</div>}
               <div className="activity-cards">
                 {data.todoist.tasks.map((task) => <TaskCard key={task.id} task={task} />)}
@@ -216,10 +301,30 @@ export default function ActivitiesPage() {
                   </div>
                 )}
               </div>
-            </section>
+            </CollapsiblePanel>
           </div>
 
-          <JiraPanel jira={data.jira} />
+          <CollapsiblePanel
+            id="jira"
+            eyebrow="Трекер"
+            title="Jira"
+            className="jira-panel"
+            open={panels.jira}
+            onToggle={() => togglePanel("jira")}
+            extra={data.jira.status === "ok" && data.jira.url ? (
+              <a
+                className="jira-link"
+                href={data.jira.url}
+                target="_blank"
+                rel="noreferrer"
+                onClick={(event) => event.stopPropagation()}
+              >
+                Открыть проект ↗
+              </a>
+            ) : null}
+          >
+            <JiraContent jira={data.jira} />
+          </CollapsiblePanel>
         </section>
       )}
     </main>

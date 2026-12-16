@@ -18,7 +18,7 @@ from .models import ActivitiesOut, AgentOut, HealthOut, RunCreate, RunOut
 from .runner import AgentRunner
 
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
