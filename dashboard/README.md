@@ -93,8 +93,11 @@ cd dashboard\backend
 .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .venv\Scripts\python.exe -m pytest
 cd ..
+npm.cmd --prefix frontend run test
 npm.cmd --prefix frontend run build
 ```
+
+Frontend-тесты на Vitest и Testing Library проверяют панели «Активности»: переключение заголовком и кнопкой, сохранение и восстановление состояния, повреждённый `localStorage`, управление с клавиатуры, отсутствие повторного запроса данных, сохранность содержимого, ссылку Jira и экран ошибки.
 
 ## Конфигурация
 
