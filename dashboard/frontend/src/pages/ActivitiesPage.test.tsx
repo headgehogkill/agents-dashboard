@@ -103,6 +103,21 @@ describe("ActivitiesPage", () => {
     expect(screen.getByText("54% готово")).toBeInTheDocument();
   });
 
+  it("использует shadcn-карточки, кнопки и бейджи", async () => {
+    render(<ActivitiesPage />);
+    await screen.findByText("Программирование");
+
+    for (const title of ["Яндекс.Календарь", "Задачи Todoist", "Jira"]) {
+      expect(panel(title)).toHaveAttribute("data-slot", "card");
+      expect(toggle(title)).toHaveAttribute("data-slot", "button");
+    }
+    for (const title of ["Яндекс.Календарь", "Задачи Todoist"]) {
+      expect(within(panel(title)).getByText("1")).toHaveAttribute("data-slot", "badge");
+    }
+    expect(screen.getByRole("link", { name: /Открыть проект/ })).toHaveAttribute("data-slot", "button");
+    expect(screen.getByRole("button", { name: "Обновить" })).toHaveAttribute("data-slot", "button");
+  });
+
   it("сворачивает и разворачивает панель кликом по заголовку", async () => {
     const user = userEvent.setup();
     render(<ActivitiesPage />);

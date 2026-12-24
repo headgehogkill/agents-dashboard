@@ -4,6 +4,8 @@
 
 В шапке два раздела: **Пульт агентов** (запуски и результаты) и **Активности** (текущий день).
 
+Интерфейс построен на **shadcn/ui + Tailwind CSS**: используются `Button`, `Card`, `Badge`, `Alert`, `Collapsible`, `Table`, `Skeleton` и иконки `lucide-react`. Конфигурация Kit — `frontend/components.json`, тема и исходная палитра — `frontend/src/styles.css`, компоненты — `frontend/src/components/ui/`.
+
 ## Быстрый запуск (Windows)
 
 Требуются Python 3.12+, Node.js 20+ и Windows PowerShell.
@@ -136,6 +138,8 @@ dashboard/
 ├── contracts/            # JSON Schema результата
 ├── docs/                 # Архитектура и контракт
 ├── frontend/src/         # React + TypeScript, страницы и рендереры блоков
+├── frontend/src/components/ui/  # Компоненты shadcn/ui
+├── frontend/components.json  # Конфигурация shadcn/ui и Tailwind
 ├── data/                 # Локальные данные; не попадает в Git
 ├── setup.cmd             # Однократная установка
 └── start.cmd             # Локальный запуск

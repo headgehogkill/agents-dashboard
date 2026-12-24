@@ -102,6 +102,8 @@ queued → running → completed
 
 Стандартные рендереры: Markdown, таблица, изображение, файл, метрика. Markdown выводится через `react-markdown` без поддержки сырого HTML. GFM-таблицы поддерживаются.
 
+UI-слой переведён на shadcn/ui и Tailwind CSS. Базовые примитивы находятся в `src/components/ui`: кнопки, карточки, бейджи, уведомления, таблицы, skeleton и Radix Collapsible. Цвета Kit подключены к существующей палитре через CSS-переменные в `styles.css`; конфигурация алиасов — `components.json`, `tsconfig.json`, `vite.config.ts` и `vitest.config.ts`.
+
 Панели страницы «Активности» сворачиваются: кнопка в заголовке управляет `aria-expanded` и `aria-controls`, состояние хранится в `localStorage` и восстанавливается при следующем открытии.
 
 Frontend проверяется через Vitest в среде jsdom (`vitest.config.ts`, `src/test/setup.ts`). Тесты страницы подменяют модуль `api`, поэтому не обращаются к сети и проверяют переключение панелей, сохранение состояния, клавиатуру и отсутствие лишних запросов.

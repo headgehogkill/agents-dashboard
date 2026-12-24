@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { AlertCircle, ChevronDown, ExternalLink, LoaderCircle, RefreshCw } from "lucide-react";
 import { api } from "../api";
 import { formatDate } from "../format";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardAction, CardHeader } from "@/components/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { ActivitiesData, CalendarEvent, JiraSummary, TodoTask } from "../types";
 
 type PanelId = "calendar" | "todoist" | "jira";
@@ -58,39 +65,37 @@ function CollapsiblePanel({
 }: CollapsiblePanelProps) {
   const bodyId = `${id}-body`;
   return (
-    <section
-      className={`activity-panel${open ? "" : " collapsed"}${className ? ` ${className}` : ""}`}
-      aria-labelledby={`${id}-title`}
-    >
-      <div className="activity-panel-heading" onClick={onToggle}>
-        <div>
-          <div className="eyebrow">{eyebrow}</div>
-          <h2 id={`${id}-title`}>{title}</h2>
-        </div>
-        <div className="panel-heading-actions">
-          {extra}
-          {count !== undefined && <span className="panel-count">{count}</span>}
-          <button
-            type="button"
-            className="panel-toggle"
-            aria-expanded={open}
-            aria-controls={bodyId}
-            onClick={(event) => {
-              event.stopPropagation();
-              onToggle();
-            }}
-          >
-            <span className="chevron" aria-hidden="true" />
-            <span className="sr-only">
-              {open ? "Свернуть" : "Развернуть"} «{title}»
-            </span>
-          </button>
-        </div>
-      </div>
-      <div id={bodyId} hidden={!open}>
-        {children}
-      </div>
-    </section>
+    <Collapsible open={open} onOpenChange={(nextOpen) => { if (nextOpen !== open) onToggle(); }}>
+      <Card
+        className={`activity-panel !gap-0 !py-0${open ? "" : " collapsed"}${className ? ` ${className}` : ""}`}
+        aria-labelledby={`${id}-title`}
+      >
+        <CardHeader className="activity-panel-heading" onClick={onToggle}>
+          <div>
+            <div className="eyebrow">{eyebrow}</div>
+            <h2 id={`${id}-title`}>{title}</h2>
+          </div>
+          <CardAction className="panel-heading-actions">
+            {extra}
+            {count !== undefined && <Badge variant="secondary" className="panel-count">{count}</Badge>}
+            <CollapsibleTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon-sm"
+                className="panel-toggle"
+                aria-label={`${open ? "Свернуть" : "Развернуть"} «${title}»`}
+                onClick={(event) => event.stopPropagation()}
+              >
+                <ChevronDown aria-hidden="true" />
+              </Button>
+            </CollapsibleTrigger>
+          </CardAction>
+        </CardHeader>
+        <CollapsibleContent id={bodyId} forceMount hidden={!open}>
+          {children}
+        </CollapsibleContent>
+      </Card>
+    </Collapsible>
   );
 }
 
@@ -116,7 +121,7 @@ function TaskCard({ task }: { task: TodoTask }) {
   return (
     <article className="task-card">
       <div className="task-heading">
-        <span className={`priority priority-${task.priority}`}>{task.priority}</span>
+        <Badge variant="secondary" className={`priority priority-${task.priority}`}>{task.priority}</Badge>
         <h3>{task.content}</h3>
       </div>
       <div className="task-meta">
@@ -126,9 +131,11 @@ function TaskCard({ task }: { task: TodoTask }) {
       {task.description && <p className="task-description">{task.description}</p>}
       <div className="task-footer">
         <div className="task-labels">
-          {task.labels.map((label) => <span key={label}>#{label}</span>)}
+          {task.labels.map((label) => <Badge variant="outline" key={label}>#{label}</Badge>)}
         </div>
-        <a href={task.url} target="_blank" rel="noreferrer">Открыть в Todoist ↗</a>
+        <Button asChild variant="link" size="sm" className="h-auto px-0 text-[10px]">
+          <a href={task.url} target="_blank" rel="noreferrer">Открыть в Todoist <ExternalLink aria-hidden="true" /></a>
+        </Button>
       </div>
     </article>
   );
@@ -138,7 +145,13 @@ function JiraContent({ jira }: { jira: JiraSummary }) {
   const share = jira.total > 0 ? Math.round((jira.done / jira.total) * 100) : 0;
   return (
     <>
-      {jira.status === "error" && <div className="inline-error">{jira.error}</div>}
+      {jira.status === "error" && (
+        <Alert variant="destructive" className="m-4 w-auto">
+          <AlertCircle aria-hidden="true" />
+          <AlertTitle>Ошибка Jira</AlertTitle>
+          <AlertDescription>{jira.error}</AlertDescription>
+        </Alert>
+      )}
       {jira.status === "not_configured" && (
         <div className="activity-empty">
           <strong>Jira не настроена</strong>
@@ -226,23 +239,35 @@ export default function ActivitiesPage() {
           <h1>Сегодня</h1>
           <p>{data ? longDate(data.date) : "Загружаем расписание и задачи на текущий день…"}</p>
         </div>
-        <button className="refresh-button" onClick={load} disabled={loading}>
-          {loading ? <span className="spinner" /> : <span aria-hidden="true">↻</span>}
+        <Button variant="outline" className="refresh-button h-auto" onClick={load} disabled={loading}>
+          {loading ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" /> : <RefreshCw className="size-3.5" aria-hidden="true" />}
           {loading ? "Обновляем…" : "Обновить"}
-        </button>
+        </Button>
       </section>
 
-      {error && <div className="error-banner action-error">{error}</div>}
-      {loading && !data && <div className="activities-loading">Получаем события календарей и задачи Todoist…</div>}
+      {error && (
+        <Alert variant="destructive" className="action-error">
+          <AlertCircle aria-hidden="true" />
+          <AlertTitle>Не удалось загрузить активности</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+      {loading && !data && (
+        <Card className="activities-loading !gap-4 !py-0">
+          <Skeleton className="h-4 w-1/2" />
+          <Skeleton className="h-4 w-2/3" />
+          <span>Получаем события календарей и задачи Todoist…</span>
+        </Card>
+      )}
 
       {data && (
         <section className="today-block" aria-label="Сегодня">
-          <section className="stats-grid activities-stats" aria-label="Сводка дня">
+          <Card className="stats-grid activities-stats !gap-0 !py-0" aria-label="Сводка дня">
             <div><span className="stat-label">События</span><strong>{data.calendar.events.length}</strong><small>в календарях на сегодня</small></div>
             <div><span className="stat-label">Задачи</span><strong>{data.todoist.tasks_count}</strong><small>на сегодня в Todoist</small></div>
             <div><span className="stat-label">Календари</span><strong>{data.calendar.calendars.length}</strong><small>{data.calendar.status === "partial" ? "часть недоступна" : "проверено"}</small></div>
             <div><span className="stat-label">Ошибки источников</span><strong className={sourceErrors ? "danger-text" : ""}>{sourceErrors}</strong><small>{sourceErrors ? "данные могут быть неполными" : "все источники доступны"}</small></div>
-          </section>
+          </Card>
 
           <div className="activities-meta">
             <span>Часовой пояс: {data.timezone}</span>
@@ -291,7 +316,13 @@ export default function ActivitiesPage() {
               open={panels.todoist}
               onToggle={() => togglePanel("todoist")}
             >
-              {data.todoist.status === "error" && <div className="inline-error">{data.todoist.error}</div>}
+              {data.todoist.status === "error" && (
+                <Alert variant="destructive" className="m-4 w-auto">
+                  <AlertCircle aria-hidden="true" />
+                  <AlertTitle>Ошибка Todoist</AlertTitle>
+                  <AlertDescription>{data.todoist.error}</AlertDescription>
+                </Alert>
+              )}
               <div className="activity-cards">
                 {data.todoist.tasks.map((task) => <TaskCard key={task.id} task={task} />)}
                 {data.todoist.tasks.length === 0 && (
@@ -312,15 +343,16 @@ export default function ActivitiesPage() {
             open={panels.jira}
             onToggle={() => togglePanel("jira")}
             extra={data.jira.status === "ok" && data.jira.url ? (
-              <a
-                className="jira-link"
-                href={data.jira.url}
-                target="_blank"
-                rel="noreferrer"
-                onClick={(event) => event.stopPropagation()}
-              >
-                Открыть проект ↗
-              </a>
+              <Button asChild variant="link" size="sm" className="jira-link h-auto px-0">
+                <a
+                  href={data.jira.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  Открыть проект <ExternalLink aria-hidden="true" />
+                </a>
+              </Button>
             ) : null}
           >
             <JiraContent jira={data.jira} />

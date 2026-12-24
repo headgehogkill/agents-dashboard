@@ -1,9 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import type { MouseEvent } from "react";
+import { AlertCircle, House, LoaderCircle, Play } from "lucide-react";
 import { api } from "./api";
 import { formatDate, statusLabels } from "./format";
 import RunDetail from "./components/RunDetail";
 import ActivitiesPage from "./pages/ActivitiesPage";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import type { Agent, DigestKind, Run } from "./types";
 
 function shortId(id: string) {
@@ -114,13 +119,17 @@ export default function App() {
             <span>Пульт агентов</span>
           </a>
           <nav className="topbar-nav" aria-label="Основная навигация">
-            <a href="/" className={page === "dashboard" ? "active" : ""} onClick={(event) => navigate(event, "/")}>Пульт агентов</a>
-            <a href="/activities" className={page === "activities" ? "active" : ""} onClick={(event) => navigate(event, "/activities")}>Активности</a>
+            <Button asChild variant={page === "dashboard" ? "secondary" : "ghost"} size="sm">
+              <a href="/" className={page === "dashboard" ? "active" : ""} onClick={(event) => navigate(event, "/")}>Пульт агентов</a>
+            </Button>
+            <Button asChild variant={page === "activities" ? "secondary" : "ghost"} size="sm">
+              <a href="/activities" className={page === "activities" ? "active" : ""} onClick={(event) => navigate(event, "/activities")}>Активности</a>
+            </Button>
           </nav>
         </div>
-        <div className={`connection ${connected ? "online" : "offline"}`}>
+        <Badge variant="outline" className={`connection ${connected ? "online" : "offline"} border-0 bg-transparent px-0`}>
           <span />{connected ? "Локальный сервер" : "Нет связи с сервером"}
-        </div>
+        </Badge>
       </header>
 
       {page === "activities" ? <ActivitiesPage /> : (
@@ -131,51 +140,62 @@ export default function App() {
             <h1>Результаты под контролем.<br /><span>Агенты — в одном окне.</span></h1>
             <p>Запускайте сценарии, отслеживайте выполнение и изучайте результаты без переключения между инструментами.</p>
           </div>
-          <div className="local-badge"><span>⌂</span> Только этот компьютер</div>
+          <Badge variant="outline" className="local-badge"><House aria-hidden="true" /> Только этот компьютер</Badge>
         </section>
 
-        <section className="agent-card">
+        <Card className="agent-card !gap-0 !py-0">
           <div className="agent-identity">
             <div className="agent-avatar" aria-hidden="true">ЛА</div>
             <div>
               <div className="agent-title-row">
                 <h2>{agent?.name || "Личный ассистент"}</h2>
-                <span className={`availability ${agent?.available === false ? "unavailable" : ""}`}>
+                <Badge variant="secondary" className={`availability ${agent?.available === false ? "unavailable" : ""}`}>
                   {agent?.available === false ? "Недоступен" : "Готов к запуску"}
-                </span>
+                </Badge>
               </div>
               <p>{agent?.description || "Формирует утренние и вечерние сводки рабочего пространства."}</p>
-              <div className="tags"><span>Todoist</span><span>Markdown</span><span>Локальные файлы</span></div>
+              <div className="tags">
+                <Badge variant="outline">Todoist</Badge>
+                <Badge variant="outline">Markdown</Badge>
+                <Badge variant="outline">Локальные файлы</Badge>
+              </div>
             </div>
           </div>
           <div className="launch-controls">
             <div className="segmented" aria-label="Тип сводки">
-              <button aria-pressed={kind === "morning"} className={kind === "morning" ? "active" : ""} onClick={() => setKind("morning")}>Утренняя</button>
-              <button aria-pressed={kind === "evening"} className={kind === "evening" ? "active" : ""} onClick={() => setKind("evening")}>Вечерняя</button>
+              <Button variant="ghost" size="sm" aria-pressed={kind === "morning"} className={kind === "morning" ? "active" : ""} onClick={() => setKind("morning")}>Утренняя</Button>
+              <Button variant="ghost" size="sm" aria-pressed={kind === "evening"} className={kind === "evening" ? "active" : ""} onClick={() => setKind("evening")}>Вечерняя</Button>
             </div>
-            <button className="primary-button" onClick={startRun} disabled={starting || agent?.available === false}>
-              {starting ? <span className="spinner light" /> : <span aria-hidden="true">▶</span>}
+            <Button className="primary-button h-auto" onClick={startRun} disabled={starting || agent?.available === false}>
+              {starting ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" /> : <Play className="size-3.5" aria-hidden="true" />}
               {starting ? "Запускаем…" : "Запустить агента"}
-            </button>
+            </Button>
           </div>
-        </section>
-        {actionError && <div className="error-banner action-error">{actionError}</div>}
+        </Card>
+        {actionError && (
+          <Alert variant="destructive" className="action-error">
+            <AlertCircle aria-hidden="true" />
+            <AlertTitle>Не удалось запустить агента</AlertTitle>
+            <AlertDescription>{actionError}</AlertDescription>
+          </Alert>
+        )}
 
-        <section className="stats-grid" aria-label="Статистика запусков">
+        <Card className="stats-grid !gap-0 !py-0" aria-label="Статистика запусков">
           <div><span className="stat-label">Последние запуски</span><strong>{runs.length}</strong><small>до 50 записей</small></div>
           <div><span className="stat-label">Сейчас активны</span><strong>{stats.active}</strong><small>{stats.active ? "выполняются или в очереди" : "очередь свободна"}</small></div>
           <div><span className="stat-label">Успешно</span><strong>{stats.completed}</strong><small>из последних {runs.length}</small></div>
           <div><span className="stat-label">С ошибками</span><strong className={stats.failed ? "danger-text" : ""}>{stats.failed}</strong><small>{stats.failed ? "требуют внимания" : "ошибок не обнаружено"}</small></div>
-        </section>
+        </Card>
 
-        <section className="workspace">
+        <Card className="workspace !gap-0 !py-0">
           <aside className="runs-panel">
-            <div className="panel-heading"><div><div className="eyebrow">История</div><h2>Запуски</h2></div><span>{runs.length}</span></div>
+            <div className="panel-heading"><div><div className="eyebrow">История</div><h2>Запуски</h2></div><Badge variant="secondary">{runs.length}</Badge></div>
             <div className="runs-list">
               {runs.length === 0 && <div className="list-empty">Запусков пока не было.<br />Сформируйте первую сводку.</div>}
               {runs.map((run) => (
-                <button
-                  className={`run-item ${selectedId === run.id ? "selected" : ""}`}
+                <Button
+                  variant="ghost"
+                  className={`run-item h-auto justify-start ${selectedId === run.id ? "selected" : ""}`}
                   aria-pressed={selectedId === run.id}
                   key={run.id}
                   onClick={() => selectRun(run.id)}
@@ -186,12 +206,12 @@ export default function App() {
                     <small>{formatDate(run.created_at)} · {shortId(run.id)}</small>
                   </span>
                   <span className={`run-item-status text-${run.status}`}>{statusLabels[run.status]}</span>
-                </button>
+                </Button>
               ))}
             </div>
           </aside>
           <div className="detail-panel"><RunDetail run={selectedRun} /></div>
-        </section>
+        </Card>
 
         <footer>Данные хранятся в dashboard/data · Изменения Todoist и календарей этим сценарием не выполняются</footer>
       </main>
