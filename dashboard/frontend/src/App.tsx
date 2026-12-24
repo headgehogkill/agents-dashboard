@@ -143,7 +143,7 @@ export default function App() {
           <Badge variant="outline" className="local-badge"><House aria-hidden="true" /> Только этот компьютер</Badge>
         </section>
 
-        <Card className="agent-card !gap-0 !py-0">
+        <Card className="agent-card !gap-0">
           <div className="agent-identity">
             <div className="agent-avatar" aria-hidden="true">ЛА</div>
             <div>

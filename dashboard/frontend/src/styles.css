@@ -97,12 +97,12 @@ a { color: inherit; }
 .local-badge { display: flex; align-items: center; gap: 8px; margin-top: 25px; white-space: nowrap; border: 1px solid #dce3de; border-radius: 99px; padding: 9px 13px; color: #64716a; font-size: 12px; background: #fafcfa; }
 .local-badge span { color: var(--green); font-size: 16px; }
 
-.agent-card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 24px 26px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 28px; box-shadow: 0 3px 14px rgba(30, 52, 41, .025); }
+.agent-card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 32px 30px; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 28px; box-shadow: 0 3px 14px rgba(30, 52, 41, .025); }
 .agent-identity { display: flex; flex: 1 1 auto; align-items: center; gap: 17px; min-width: 0; }
 .agent-avatar { flex: 0 0 auto; width: 50px; height: 50px; display: grid; place-items: center; border-radius: 13px; background: var(--green-soft); color: var(--green); font-weight: 800; font-size: 14px; }
-.agent-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.agent-card h2 { font-size: 17px; margin: 0; letter-spacing: -.3px; }
-.agent-card p { color: var(--text-muted); font-size: 13px; margin: 5px 0 10px; }
+.agent-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 4px; }
+.agent-card h2 { font-size: 17px; line-height: 1.4; margin: 0; letter-spacing: -.3px; }
+.agent-card p { color: var(--text-muted); font-size: 13px; margin: 8px 0 14px; }
 .availability { color: var(--green); background: var(--green-soft); padding: 3px 8px; border-radius: 5px; font-size: 10px; font-weight: 700; }
 .availability.unavailable { color: var(--red); background: #faecec; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -333,7 +333,7 @@ footer { color: #8a938e; font-size: 10px; text-align: center; padding: 24px 0 0;
   .intro { margin-bottom: 26px; }
   .intro h1 { letter-spacing: -1.4px; }
   .local-badge { display: none; }
-  .agent-card { padding: 19px; }
+  .agent-card { padding: 24px 22px; }
   .agent-identity { align-items: flex-start; }
   .launch-controls { flex-direction: column; }
   .segmented button { flex: 1; }
