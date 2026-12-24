@@ -100,22 +100,36 @@ describe("ActivitiesPage", () => {
     }
     expect(screen.getByText("Подготовить отчёт")).toBeInTheDocument();
     expect(screen.getByText("Разработка ассистента техподдержки")).toBeInTheDocument();
-    expect(screen.getByText("54% готово")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Выполнено 7 из 13 задач (54%), не закрыто 6" })).toBeInTheDocument();
   });
 
-  it("использует shadcn-карточки, кнопки и бейджи", async () => {
+  it("использует coss-карточки, кнопки и бейджи", async () => {
     render(<ActivitiesPage />);
     await screen.findByText("Программирование");
 
     for (const title of ["Яндекс.Календарь", "Задачи Todoist", "Jira"]) {
       expect(panel(title)).toHaveAttribute("data-slot", "card");
-      expect(toggle(title)).toHaveAttribute("data-slot", "button");
+      expect(toggle(title)).toHaveAttribute("data-slot", "collapsible-trigger");
     }
     for (const title of ["Яндекс.Календарь", "Задачи Todoist"]) {
       expect(within(panel(title)).getByText("1")).toHaveAttribute("data-slot", "badge");
     }
     expect(screen.getByRole("link", { name: /Открыть проект/ })).toHaveAttribute("data-slot", "button");
     expect(screen.getByRole("button", { name: "Обновить" })).toHaveAttribute("data-slot", "button");
+  });
+
+  it("показывает статистику Jira круговым графиком с легендой", async () => {
+    render(<ActivitiesPage />);
+    await screen.findByText("Разработка ассистента техподдержки");
+
+    const jira = panel("Jira");
+    expect(within(jira).getByRole("img", { name: "Выполнено 7 из 13 задач (54%), не закрыто 6" })).toBeInTheDocument();
+    expect(within(jira).getByText("54%")).toBeInTheDocument();
+    expect(jira.querySelector(".jira-donut-done")).toBeInTheDocument();
+    expect(jira.querySelector(".jira-chart-legend")?.textContent).toContain("Выполнено7");
+    expect(jira.querySelector(".jira-chart-legend")?.textContent).toContain("Не закрыто6");
+    expect(jira.querySelector(".jira-chart-legend")?.textContent).toContain("Всего задач13");
+    expect(jira.querySelector(".jira-progress")).not.toBeInTheDocument();
   });
 
   it("сворачивает и разворачивает панель кликом по заголовку", async () => {

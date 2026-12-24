@@ -4,7 +4,7 @@
 
 В шапке два раздела: **Пульт агентов** (запуски и результаты) и **Активности** (текущий день).
 
-Интерфейс построен на **shadcn/ui + Tailwind CSS**: используются `Button`, `Card`, `Badge`, `Alert`, `Collapsible`, `Table`, `Skeleton` и иконки `lucide-react`. Конфигурация Kit — `frontend/components.json`, тема и исходная палитра — `frontend/src/styles.css`, компоненты — `frontend/src/components/ui/`.
+Интерфейс построен на **coss UI (Base UI) + Tailwind CSS**: используются `Button`, `Card`, `Badge`, `Alert`, `Collapsible`, `Table`, `Skeleton`, `Meter`, `Spinner` и иконки `lucide-react`. Конфигурация Kit — `frontend/components.json`, тема и исходная палитра — `frontend/src/styles.css`, компоненты — `frontend/src/components/ui/`.
 
 ## Быстрый запуск (Windows)
 
@@ -50,7 +50,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/digest.ps1 `
 
 - события текущего дня из календарей Яндекса — время, название, календарь, место и описание;
 - задачи Todoist со сроком на сегодня — приоритет, проект, метки, время и ссылка на задачу;
-- блок Jira: название проекта, общее число задач, выполненные и незакрытые, доля готовности;
+- блок Jira: название проекта и круговой график готовности с количеством выполненных, незакрытых и общим числом задач;
 - состояние каждого источника: сколько событий получено и какие календари недоступны.
 
 Данные читаются на сервере из корневого `conf.env` (`TODOIST_API_TOKEN`, `YANDEX_CALENDAR_URLS`, `YANDEX_CALENDAR_LOGIN` или `YANDEX_MAIL_LOGIN`, `YANDEX_CALENDAR_APP_PASSWORD`, `JIRA_*`). В браузер секреты не передаются.
@@ -138,8 +138,8 @@ dashboard/
 ├── contracts/            # JSON Schema результата
 ├── docs/                 # Архитектура и контракт
 ├── frontend/src/         # React + TypeScript, страницы и рендереры блоков
-├── frontend/src/components/ui/  # Компоненты shadcn/ui
-├── frontend/components.json  # Конфигурация shadcn/ui и Tailwind
+├── frontend/src/components/ui/  # Компоненты coss UI / Base UI
+├── frontend/components.json  # Конфигурация coss UI и Tailwind
 ├── data/                 # Локальные данные; не попадает в Git
 ├── setup.cmd             # Однократная установка
 └── start.cmd             # Локальный запуск

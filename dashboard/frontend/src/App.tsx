@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { MouseEvent } from "react";
-import { AlertCircle, House, LoaderCircle, Play } from "lucide-react";
+import { AlertCircle, House, Play } from "lucide-react";
 import { api } from "./api";
 import { formatDate, statusLabels } from "./format";
 import RunDetail from "./components/RunDetail";
@@ -119,12 +119,18 @@ export default function App() {
             <span>Пульт агентов</span>
           </a>
           <nav className="topbar-nav" aria-label="Основная навигация">
-            <Button asChild variant={page === "dashboard" ? "secondary" : "ghost"} size="sm">
-              <a href="/" className={page === "dashboard" ? "active" : ""} onClick={(event) => navigate(event, "/")}>Пульт агентов</a>
-            </Button>
-            <Button asChild variant={page === "activities" ? "secondary" : "ghost"} size="sm">
-              <a href="/activities" className={page === "activities" ? "active" : ""} onClick={(event) => navigate(event, "/activities")}>Активности</a>
-            </Button>
+            <Button
+              variant={page === "dashboard" ? "secondary" : "ghost"}
+              size="sm"
+              className={page === "dashboard" ? "active" : ""}
+              render={<a href="/" onClick={(event) => navigate(event, "/")} />}
+            >Пульт агентов</Button>
+            <Button
+              variant={page === "activities" ? "secondary" : "ghost"}
+              size="sm"
+              className={page === "activities" ? "active" : ""}
+              render={<a href="/activities" onClick={(event) => navigate(event, "/activities")} />}
+            >Активности</Button>
           </nav>
         </div>
         <Badge variant="outline" className={`connection ${connected ? "online" : "offline"} border-0 bg-transparent px-0`}>
@@ -166,14 +172,14 @@ export default function App() {
               <Button variant="ghost" size="sm" aria-pressed={kind === "morning"} className={kind === "morning" ? "active" : ""} onClick={() => setKind("morning")}>Утренняя</Button>
               <Button variant="ghost" size="sm" aria-pressed={kind === "evening"} className={kind === "evening" ? "active" : ""} onClick={() => setKind("evening")}>Вечерняя</Button>
             </div>
-            <Button className="primary-button h-auto" onClick={startRun} disabled={starting || agent?.available === false}>
-              {starting ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" /> : <Play className="size-3.5" aria-hidden="true" />}
+            <Button className="primary-button h-auto" onClick={startRun} loading={starting} disabled={agent?.available === false}>
+              {!starting && <Play className="size-3.5" aria-hidden="true" />}
               {starting ? "Запускаем…" : "Запустить агента"}
             </Button>
           </div>
         </Card>
         {actionError && (
-          <Alert variant="destructive" className="action-error">
+          <Alert variant="error" className="action-error">
             <AlertCircle aria-hidden="true" />
             <AlertTitle>Не удалось запустить агента</AlertTitle>
             <AlertDescription>{actionError}</AlertDescription>

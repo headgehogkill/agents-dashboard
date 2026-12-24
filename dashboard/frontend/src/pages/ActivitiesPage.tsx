@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { AlertCircle, ChevronDown, ExternalLink, LoaderCircle, RefreshCw } from "lucide-react";
+import { AlertCircle, ChevronDown, ExternalLink, RefreshCw } from "lucide-react";
 import { api } from "../api";
 import { formatDate } from "../format";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardHeader } from "@/components/ui/card";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Collapsible, CollapsiblePanel as CossCollapsiblePanel, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ActivitiesData, CalendarEvent, JiraSummary, TodoTask } from "../types";
 
@@ -78,22 +78,24 @@ function CollapsiblePanel({
           <CardAction className="panel-heading-actions">
             {extra}
             {count !== undefined && <Badge variant="secondary" className="panel-count">{count}</Badge>}
-            <CollapsibleTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon-sm"
-                className="panel-toggle"
-                aria-label={`${open ? "Свернуть" : "Развернуть"} «${title}»`}
-                onClick={(event) => event.stopPropagation()}
-              >
-                <ChevronDown aria-hidden="true" />
-              </Button>
+            <CollapsibleTrigger
+              render={(
+                <Button
+                  variant="outline"
+                  size="icon-sm"
+                  className="panel-toggle"
+                  aria-label={`${open ? "Свернуть" : "Развернуть"} «${title}»`}
+                  onClick={(event) => event.stopPropagation()}
+                />
+              )}
+            >
+              <ChevronDown aria-hidden="true" />
             </CollapsibleTrigger>
           </CardAction>
         </CardHeader>
-        <CollapsibleContent id={bodyId} forceMount hidden={!open}>
+        <CossCollapsiblePanel id={bodyId} keepMounted hidden={!open}>
           {children}
-        </CollapsibleContent>
+        </CossCollapsiblePanel>
       </Card>
     </Collapsible>
   );
@@ -133,20 +135,60 @@ function TaskCard({ task }: { task: TodoTask }) {
         <div className="task-labels">
           {task.labels.map((label) => <Badge variant="outline" key={label}>#{label}</Badge>)}
         </div>
-        <Button asChild variant="link" size="sm" className="h-auto px-0 text-[10px]">
-          <a href={task.url} target="_blank" rel="noreferrer">Открыть в Todoist <ExternalLink aria-hidden="true" /></a>
-        </Button>
+        <Button
+          variant="link"
+          size="sm"
+          className="h-auto px-0 text-[10px]"
+          render={<a href={task.url} target="_blank" rel="noreferrer" />}
+        >Открыть в Todoist <ExternalLink aria-hidden="true" /></Button>
       </div>
     </article>
   );
 }
 
+function JiraDonut({ total, done, open }: { total: number; done: number; open: number }) {
+  const share = total > 0 ? Math.round((done / total) * 100) : 0;
+  const radius = 54;
+  const circumference = 2 * Math.PI * radius;
+  const doneLength = total > 0 ? (done / total) * circumference : 0;
+  const description = `Выполнено ${done} из ${total} задач (${share}%), не закрыто ${open}`;
+
+  return (
+    <figure className="jira-chart">
+      <div className="jira-donut">
+        <svg viewBox="0 0 140 140" role="img" aria-label={description}>
+          <circle className="jira-donut-track" cx="70" cy="70" r={radius} fill="none" strokeWidth="14" />
+          <circle
+            className="jira-donut-done"
+            cx="70"
+            cy="70"
+            r={radius}
+            fill="none"
+            strokeWidth="14"
+            strokeLinecap={doneLength > 0 ? "round" : "butt"}
+            strokeDasharray={`${doneLength} ${circumference - doneLength}`}
+            transform="rotate(-90 70 70)"
+          />
+        </svg>
+        <div className="jira-donut-center" aria-hidden="true">
+          <strong>{share}%</strong>
+          <span>готово</span>
+        </div>
+      </div>
+      <figcaption className="jira-chart-legend">
+        <div className="jira-legend-done"><span className="jira-legend-dot" /><span>Выполнено</span><strong>{done}</strong></div>
+        <div className="jira-legend-open"><span className="jira-legend-dot" /><span>Не закрыто</span><strong>{open}</strong></div>
+        <div className="jira-legend-total"><span>Всего задач</span><strong>{total}</strong></div>
+      </figcaption>
+    </figure>
+  );
+}
+
 function JiraContent({ jira }: { jira: JiraSummary }) {
-  const share = jira.total > 0 ? Math.round((jira.done / jira.total) * 100) : 0;
   return (
     <>
       {jira.status === "error" && (
-        <Alert variant="destructive" className="m-4 w-auto">
+        <Alert variant="error" className="m-4 w-auto">
           <AlertCircle aria-hidden="true" />
           <AlertTitle>Ошибка Jira</AlertTitle>
           <AlertDescription>{jira.error}</AlertDescription>
@@ -165,26 +207,7 @@ function JiraContent({ jira }: { jira: JiraSummary }) {
             <strong>{jira.project_name}</strong>
             <small>{jira.project_key}</small>
           </div>
-          <div className="jira-numbers">
-            <div>
-              <strong>{jira.total}</strong>
-              <span>всего задач</span>
-            </div>
-            <div className="jira-done">
-              <strong>{jira.done}</strong>
-              <span>выполнено</span>
-            </div>
-            <div className="jira-open">
-              <strong>{jira.open}</strong>
-              <span>не закрыто</span>
-            </div>
-          </div>
-          <div className="jira-progress" aria-label={`Выполнено ${share}% задач проекта`}>
-            <div className="jira-progress-track">
-              <div className="jira-progress-value" style={{ width: `${share}%` }} />
-            </div>
-            <span>{share}% готово</span>
-          </div>
+          <JiraDonut total={jira.total} done={jira.done} open={jira.open} />
         </div>
       )}
     </>
@@ -239,14 +262,14 @@ export default function ActivitiesPage() {
           <h1>Сегодня</h1>
           <p>{data ? longDate(data.date) : "Загружаем расписание и задачи на текущий день…"}</p>
         </div>
-        <Button variant="outline" className="refresh-button h-auto" onClick={load} disabled={loading}>
-          {loading ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" /> : <RefreshCw className="size-3.5" aria-hidden="true" />}
+        <Button variant="outline" className="refresh-button h-auto" onClick={load} loading={loading}>
+          {!loading && <RefreshCw className="size-3.5" aria-hidden="true" />}
           {loading ? "Обновляем…" : "Обновить"}
         </Button>
       </section>
 
       {error && (
-        <Alert variant="destructive" className="action-error">
+        <Alert variant="error" className="action-error">
           <AlertCircle aria-hidden="true" />
           <AlertTitle>Не удалось загрузить активности</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
@@ -317,7 +340,7 @@ export default function ActivitiesPage() {
               onToggle={() => togglePanel("todoist")}
             >
               {data.todoist.status === "error" && (
-                <Alert variant="destructive" className="m-4 w-auto">
+                <Alert variant="error" className="m-4 w-auto">
                   <AlertCircle aria-hidden="true" />
                   <AlertTitle>Ошибка Todoist</AlertTitle>
                   <AlertDescription>{data.todoist.error}</AlertDescription>
@@ -343,16 +366,19 @@ export default function ActivitiesPage() {
             open={panels.jira}
             onToggle={() => togglePanel("jira")}
             extra={data.jira.status === "ok" && data.jira.url ? (
-              <Button asChild variant="link" size="sm" className="jira-link h-auto px-0">
-                <a
-                  href={data.jira.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={(event) => event.stopPropagation()}
-                >
-                  Открыть проект <ExternalLink aria-hidden="true" />
-                </a>
-              </Button>
+              <Button
+                variant="link"
+                size="sm"
+                className="jira-link h-auto px-0"
+                render={(
+                  <a
+                    href={data.jira.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={(event) => event.stopPropagation()}
+                  />
+                )}
+              >Открыть проект <ExternalLink aria-hidden="true" /></Button>
             ) : null}
           >
             <JiraContent jira={data.jira} />

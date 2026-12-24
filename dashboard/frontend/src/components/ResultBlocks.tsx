@@ -50,7 +50,7 @@ function MarkdownArtifact({ url }: { url: string }) {
 
   if (error) {
     return (
-      <Alert variant="destructive">
+      <Alert variant="error">
         <AlertCircle aria-hidden="true" />
         <AlertTitle>Не удалось загрузить отчёт</AlertTitle>
         <AlertDescription>{error}</AlertDescription>
@@ -132,11 +132,13 @@ function BlockView({ block }: { block: ResultBlock }) {
 
   if (block.type === "file") {
     return (
-      <Button asChild variant="secondary" className="file-block h-auto">
-        <a href={`/api/artifacts/${block.artifact_id}/download`}>
-          <Download aria-hidden="true" />
-          {block.title || "Скачать файл"}
-        </a>
+      <Button
+        variant="secondary"
+        className="file-block h-auto"
+        render={<a href={`/api/artifacts/${block.artifact_id}/download`} />}
+      >
+        <Download aria-hidden="true" />
+        {block.title || "Скачать файл"}
       </Button>
     );
   }
