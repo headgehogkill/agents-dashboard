@@ -201,7 +201,7 @@ export default function App() {
               {runs.map((run) => (
                 <Button
                   variant="ghost"
-                  className={`run-item h-auto justify-start ${selectedId === run.id ? "selected" : ""}`}
+                  className={`run-item h-auto min-h-14 justify-start sm:h-auto ${selectedId === run.id ? "selected" : ""}`}
                   aria-pressed={selectedId === run.id}
                   key={run.id}
                   onClick={() => selectRun(run.id)}
